@@ -2,7 +2,6 @@
 node_modules/
 dist/
 .astro/
-.netlify/
 
 # Project notes, kept on this computer only
 CODEBASE_MAP.md

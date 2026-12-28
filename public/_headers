@@ -1,3 +1,0 @@
-# Astro renames these files whenever they change, so browsers can keep them for good.
-/_astro/*
-  Cache-Control: public, max-age=31536000, immutable

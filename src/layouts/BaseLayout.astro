@@ -86,7 +86,7 @@ const NameTag = heading ? 'p' : 'h1';
           />
           <script is:inline define:vars={{ id: site.googleAnalyticsId }}>
             // Keeps preview visits out of the client's stats.
-            window[`ga-disable-${id}`] = !location.hostname.endsWith('salvatorelarosa.info');
+            window[`ga-disable-${id}`] = !/^(www\.)?salvatorelarosa\.info$/.test(location.hostname);
             window.dataLayer = window.dataLayer || [];
             window.gtag = function () {
               window.dataLayer.push(arguments);
