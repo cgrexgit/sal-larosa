@@ -1,0 +1,337 @@
+---
+import { getImage } from 'astro:assets';
+import Lightbox from './Lightbox.astro';
+import SwipeIcon from './SwipeIcon.astro';
+import { plainText, type Work } from '../data/works';
+
+interface Props {
+  works: Work[];
+}
+
+const STAGE_SIZES = '(max-width: 767px) 90vw, (max-width: 991px) 600px, 620px';
+
+const slides = await Promise.all(
+  Astro.props.works.map(async (work) => {
+    const src = work.image;
+    const [stage, thumbnail, full] = await Promise.all([
+      getImage({ src, widths: [400, 640, 960, 1280].filter((w) => w <= src.width), format: 'webp' }),
+      getImage({ src, height: 280, format: 'webp' }),
+      getImage({ src, width: Math.min(src.width, 2000), format: 'webp', quality: 92 }),
+    ]);
+
+    return {
+      number: work.number,
+      title: work.title,
+      alt: `${work.title}: ${plainText(work.description)}`,
+      width: src.width,
+      height: src.height,
+      srcset: stage.srcSet.attribute,
+      thumbnail: thumbnail.src,
+      full: full.src,
+    };
+  })
+);
+
+const [first] = slides;
+---
+
+<section class="gallery">
+  <a
+    class="stage"
+    href={first.full}
+    data-lightbox
+    data-alt={first.alt}
+    data-caption={first.title}
+  >
+    <img
+      src={first.full}
+      srcset={first.srcset}
+      sizes={STAGE_SIZES}
+      width={first.width}
+      height={first.height}
+      alt={first.alt}
+      fetchpriority="high"
+    />
+  </a>
+  <p class="caption" aria-live="polite">{first.title}</p>
+
+  <div class="thumbnails">
+    <ol>
+      {
+        slides.map((slide, index) => (
+          <li>
+            <a
+              href={slide.full}
+              aria-current={index === 0 ? 'true' : undefined}
+              data-slide={index}
+              data-title={slide.title}
+              data-alt={slide.alt}
+              data-srcset={slide.srcset}
+              data-width={slide.width}
+              data-height={slide.height}
+            >
+              <img
+                src={slide.thumbnail}
+                width={slide.width}
+                height={slide.height}
+                alt={slide.title}
+              />
+              <span>{slide.number}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+    <div class="swipe-hint" aria-hidden="true"><SwipeIcon /></div>
+  </div>
+
+  <div class="titles">
+    <ol>
+      {
+        slides.map((slide, index) => (
+          <li>
+            <a href={slide.full} data-slide={index}>
+              <span>{slide.number}.</span>
+              {slide.title}
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+    <p>For more about numbered pieces, see <a href="/catalogue">Catalogue</a></p>
+  </div>
+</section>
+
+<Lightbox />
+
+<script>
+  const stage = document.querySelector<HTMLAnchorElement>('.stage')!;
+  const stageImage = stage.querySelector('img')!;
+  const caption = document.querySelector('.caption')!;
+  const thumbnails = [...document.querySelectorAll<HTMLAnchorElement>('.thumbnails a')];
+  const strip = document.querySelector<HTMLElement>('.thumbnails')!;
+  let current = 0;
+
+  async function show(index: number) {
+    const { title, alt, srcset, width, height } = thumbnails[index].dataset as Record<string, string>;
+    current = index;
+
+    // Load the photo before swapping so the caption never sits under the wrong one.
+    const next = new Image();
+    next.sizes = stageImage.sizes;
+    next.srcset = srcset;
+    await next.decode().catch(() => {});
+    if (current !== index) return;
+
+    stageImage.width = Number(width);
+    stageImage.height = Number(height);
+    stageImage.srcset = srcset;
+    stageImage.alt = alt;
+
+    stage.href = thumbnails[index].href;
+    stage.dataset.alt = alt;
+    stage.dataset.caption = title;
+    caption.textContent = title;
+
+    thumbnails.forEach((link, i) => {
+      if (i === index) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    });
+  }
+
+  document.querySelectorAll<HTMLAnchorElement>('a[data-slide]').forEach((link) => {
+    link.addEventListener('click', (event) => {
+      event.preventDefault();
+      show(Number(link.dataset.slide));
+    });
+  });
+
+  strip.addEventListener('pointerdown', () => strip.classList.add('is-touched'), { once: true });
+</script>
+
+<style>
+  .gallery {
+    --stage-height: 61.8svh;
+    --thumbnail-height: clamp(80px, 10.417vw - 60px, 140px);
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(380px, 31.25vw, 620px) minmax(0, 1fr);
+    justify-items: center;
+    font-family: var(--font-serif);
+    font-weight: 400;
+    text-transform: uppercase;
+  }
+
+  .stage,
+  .caption {
+    grid-column: 2;
+  }
+
+  .gallery a {
+    text-decoration: none;
+  }
+
+  .stage {
+    display: grid;
+    place-items: center;
+    height: var(--stage-height);
+    min-height: 240px;
+  }
+
+  .stage img {
+    width: auto;
+    height: auto;
+    max-height: max(var(--stage-height), 240px);
+  }
+
+  .caption {
+    margin: 5px 0 20px;
+    font-weight: 300;
+    line-height: 1.1;
+  }
+
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .thumbnails {
+    position: relative;
+    grid-column: 1 / -1;
+    max-width: 100%;
+  }
+
+  .thumbnails ol {
+    display: flex;
+    gap: clamp(4px, 0.8333vw - 8px, 8px);
+  }
+
+  .thumbnails li {
+    flex: none;
+  }
+
+  .thumbnails a {
+    display: block;
+    text-align: right;
+  }
+
+  .thumbnails a:hover {
+    opacity: 0.8;
+  }
+
+  .thumbnails img {
+    width: auto;
+    height: var(--thumbnail-height);
+  }
+
+  .thumbnails span {
+    display: block;
+    padding: 3px 6px 0 0;
+    line-height: 1.2;
+  }
+
+  .swipe-hint {
+    display: none;
+  }
+
+  .titles {
+    grid-row: 1;
+    grid-column: 3;
+    align-self: center;
+    justify-self: start;
+    width: max-content;
+    max-width: min(15em, 100vw - 100% - var(--page-margin));
+    margin-left: 30px;
+  }
+
+  .titles li a {
+    display: flex;
+    padding-block: 5px;
+  }
+
+  .titles li a:hover {
+    color: var(--color-accent);
+  }
+
+  .titles li span {
+    flex: none;
+    width: 1.6em;
+  }
+
+  .titles p {
+    margin: 5px 0 0;
+    font-family: var(--font-sans);
+    font-style: italic;
+    font-weight: 300;
+  }
+
+  .titles p a {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 991px) {
+    .gallery {
+      --stage-height: 70svh;
+
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .stage,
+    .caption {
+      grid-column: 1;
+    }
+
+    .titles {
+      display: none;
+    }
+
+    .caption {
+      margin-block: 10px 25px;
+      font-size: 16px;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .gallery {
+      --stage-height: 55svh;
+    }
+
+    .thumbnails {
+      max-width: none;
+      width: calc(100% + 2 * var(--page-margin));
+    }
+
+    .thumbnails ol {
+      padding-inline: var(--page-margin);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .swipe-hint {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: rgb(0 0 0 / 0.68);
+      color: #fff;
+      pointer-events: none;
+      transition: opacity 0.4s;
+    }
+
+    .is-touched .swipe-hint {
+      opacity: 0;
+    }
+  }
+
+  /* A strip that already fits on screen has nothing to swipe. */
+  @media (min-width: 560px) and (max-width: 767px) {
+    .thumbnails ol {
+      justify-content: safe center;
+    }
+
+    .swipe-hint {
+      display: none;
+    }
+  }
+</style>

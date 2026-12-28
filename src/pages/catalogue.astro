@@ -1,0 +1,150 @@
+---
+import { getImage } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Lightbox from '../components/Lightbox.astro';
+import { artworkSchema } from '../data/schema';
+import { plainText, tabernacles, tabernacleStudy } from '../data/works';
+
+const entries = await Promise.all(
+  [...tabernacles, ...tabernacleStudy].map(async (work) => ({
+    ...work,
+    // Twice the largest size it's shown at, plus extra pixels for thumbnails that are zoomed in.
+    small: await getImage({
+      src: work.image,
+      width: 200 * (work.thumbnail?.zoom ?? 1),
+      format: 'webp',
+    }),
+    full: await getImage({
+      src: work.image,
+      width: Math.min(work.image.width, 2000),
+      format: 'webp',
+      quality: 92,
+    }),
+  }))
+);
+---
+
+<BaseLayout
+  title="Catalogue of Works – Salvatore LaRosa"
+  heading="Catalogue"
+  description="An illustrated catalogue of works by Salvatore LaRosa, with the story and symbolism behind each tabernacle, stele, vessel, and cross."
+  schema={entries.map(({ title, description, full }) =>
+    artworkSchema(title, plainText(description), full.src)
+  )}
+>
+  <ol class="catalogue">
+    {
+      entries.map(({ number, title, description, thumbnail, small, full }) => (
+        <li>
+          <a href={full.src} data-lightbox data-alt={plainText(description)} data-caption={title}>
+            <span class="thumbnail">
+              <img
+                src={small.src}
+                alt=""
+                width={small.attributes.width}
+                height={small.attributes.height}
+                style={{
+                  objectPosition: thumbnail?.position,
+                  transformOrigin: thumbnail?.position,
+                  scale: thumbnail?.zoom,
+                }}
+              />
+            </span>
+            <span class="text">
+              <span class="title">
+                {number}. {title}
+              </span>
+              <span class="description" set:html={description} />
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+  <Lightbox />
+</BaseLayout>
+
+<style>
+  .catalogue {
+    --thumbnail-size: clamp(65px, 7.292vw - 40px, 100px);
+
+    display: grid;
+    grid-template-rows: repeat(7, auto);
+    grid-template-columns: repeat(2, minmax(0, clamp(300px, 62.5vw - 600px, 600px)));
+    grid-auto-flow: column;
+    gap: clamp(12px, 1.6667vw - 12px, 20px) 20px;
+    justify-content: center;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    display: grid;
+    grid-template-columns: var(--thumbnail-size) 1fr;
+    gap: 8px;
+    align-items: start;
+    text-decoration: none;
+  }
+
+  a:hover {
+    opacity: 0.8;
+  }
+
+  .thumbnail {
+    height: var(--thumbnail-size);
+    overflow: hidden;
+    filter: grayscale(1);
+  }
+
+  .thumbnail img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .title,
+  .description {
+    display: block;
+  }
+
+  .title {
+    font-family: var(--font-serif);
+    font-size: clamp(14px, 1.6667vw - 10px, 22px);
+    font-weight: 400;
+    line-height: 1.1;
+    text-transform: uppercase;
+  }
+
+  .description {
+    font-size: clamp(11.2px, 1.7917vw - 14.6px, 19.8px);
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+  }
+
+  @media (max-width: 767px) {
+    .catalogue {
+      grid-template-rows: none;
+      grid-template-columns: minmax(0, 480px);
+      grid-auto-flow: row;
+      gap: 24px;
+      padding-inline: 20px;
+    }
+
+    a {
+      grid-template-columns: 1fr;
+    }
+
+    .thumbnail {
+      width: var(--thumbnail-size);
+    }
+
+    .title {
+      font-size: 18px;
+    }
+
+    .description {
+      font-size: 14.4px;
+    }
+  }
+</style>

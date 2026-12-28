@@ -1,0 +1,142 @@
+/*
+ * Sizes using clamp() scale between the design's two desktop layouts:
+ * the smaller value lands at 1440px wide and the larger at 1920px.
+ */
+:root {
+  --color-background: #f4f0e8;
+  --color-sidebar: #d5d1cb;
+  --color-text: #333;
+  --color-muted: #666;
+  --color-accent: #6f8147;
+
+  --font-serif: 'freight-display-pro', Georgia, serif;
+  --font-sans: 'basic-sans', 'Helvetica Neue', Arial, sans-serif;
+
+  --text-name: clamp(32px, 3.333vw - 12px, 52px);
+  --text-body: clamp(14px, 1.25vw - 4px, 20px);
+  --text-nav: clamp(12px, 0.8333vw, 16px);
+
+  --sidebar-width: clamp(200px, 10.417vw + 50px, 250px);
+  --page-margin: 20px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-background);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: 300;
+  line-height: 1.2;
+  -webkit-text-size-adjust: 100%;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+.site-header {
+  padding: 40px var(--page-margin);
+}
+
+.site-name {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--text-name);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: 15px;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.site-name a {
+  text-decoration: none;
+}
+
+main {
+  padding: 0 var(--page-margin) 40px;
+  animation: fade-in 0.4s ease;
+}
+
+/* Matching space on both sides keeps the content centered on the page, not on the area beside the sidebar. */
+.has-sidebar .site-header,
+.has-sidebar main {
+  padding-inline: calc(var(--sidebar-width) + var(--page-margin));
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 4;
+  padding: 10px;
+  background: var(--color-background);
+}
+
+.skip-link:not(:focus) {
+  clip-path: inset(50%);
+}
+
+@media (max-width: 991px) {
+  .site-header,
+  .has-sidebar .site-header {
+    padding: 20px 48px;
+  }
+
+  .has-sidebar main {
+    padding-inline: var(--page-margin);
+  }
+}
+
+@media (max-width: 767px) {
+  .site-header,
+  .has-sidebar .site-header {
+    padding-block: 32px;
+  }
+
+  .site-name {
+    font-size: clamp(18px, 5.4vw, 24px);
+    letter-spacing: clamp(1px, 2vw - 6px, 10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

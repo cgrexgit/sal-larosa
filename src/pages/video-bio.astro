@@ -1,0 +1,109 @@
+---
+import { getImage, Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import poster from '../assets/video-poster.jpg';
+import { videoSchema } from '../data/schema';
+
+const VIMEO_ID = '25681478';
+
+const thumbnail = await getImage({ src: poster, width: 1280, format: 'jpg' });
+const video = videoSchema({
+  name: 'On Modernism and Other Myths',
+  description:
+    'LaRosa brings the viewer into his world and gives simple explanations of what gives each piece its meaning.',
+  thumbnailUrl: thumbnail.src,
+  embedUrl: `https://player.vimeo.com/video/${VIMEO_ID}`,
+  uploadDate: '2011-06-27',
+  duration: 'PT10M35S',
+});
+---
+
+<BaseLayout
+  title="Biography and Video – Salvatore LaRosa"
+  heading="Video and Bio"
+  description="Watch “On Modernism and Other Myths” and read about artist Salvatore LaRosa, former partner in B Five Studio, whose books include Tabernacle (2023)."
+  schema={[video]}
+>
+  <a class="video" href={`https://vimeo.com/${VIMEO_ID}`} data-vimeo-id={VIMEO_ID}>
+    <Image
+      src={poster}
+      alt="Play video: On Modernism and Other Myths"
+      widths={[400, 640, 960, 1280]}
+      sizes="(max-width: 767px) 100vw, 44vw"
+      loading="eager"
+    />
+  </a>
+
+  <section class="bio">
+    <h2>Bio</h2>
+    <p>
+      A professional artist for more than 30 years, LaRosa has taught at Parsons School of Design
+      and worked until recently as a partner in B Five Studio, an architecture and interior design
+      firm. His publications include the books <em>Architecture to Landscape</em> (2005), <em
+        >House, Furniture, Object</em
+      > (2008), <em>Myth, Modernity, and the Nature of Things</em> (2012), <em
+        >One Place, Two Decades</em
+      > (2015), and <em>Tabernacle</em> (2023). He has received five Faith &amp; Form Awards from the
+      American Institute of Architects Interfaith Forum on Religious Art and Architecture.
+    </p>
+  </section>
+</BaseLayout>
+
+<script>
+  const video = document.querySelector<HTMLAnchorElement>('.video')!;
+
+  // The Vimeo player only loads once someone asks for it.
+  video.addEventListener('click', (event) => {
+    event.preventDefault();
+
+    const player = document.createElement('iframe');
+    player.className = 'video';
+    player.src = `https://player.vimeo.com/video/${video.dataset.vimeoId}?autoplay=1`;
+    player.title = 'On Modernism and Other Myths';
+    player.allow = 'autoplay; fullscreen; picture-in-picture';
+    video.replaceWith(player);
+    player.focus();
+  });
+</script>
+
+<style>
+  /* Global because the script swaps the link for an iframe, which has no scoped styles. */
+  :global(.video) {
+    display: block;
+    width: clamp(560px, 43.9vw, 843px);
+    max-width: 100%;
+    aspect-ratio: 16 / 9;
+    margin: clamp(0px, 10svh - 10px, 95px) auto 0;
+    border: 0;
+  }
+
+  .video img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .bio {
+    max-width: clamp(840px, 60vw, 1160px);
+    margin: 25px auto 0;
+  }
+
+  h2 {
+    margin: 0 0 10px;
+    font-family: var(--font-serif);
+    font-size: clamp(16px, 1.6667vw - 8px, 24px);
+    line-height: 1.15;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  @media (max-width: 767px) {
+    p {
+      padding-inline: 10px;
+    }
+  }
+</style>

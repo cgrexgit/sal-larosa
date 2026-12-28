@@ -1,0 +1,55 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import splash from '../assets/splash.webp';
+---
+
+<BaseLayout title="Salvatore LaRosa – Artist | Tabernacles and Ritual Objects" hasSidebar={false}>
+  <a class="enter" href="/tabernacles">
+    <Image
+      src={splash}
+      alt="Bird Tabernacle, a sculpture by Salvatore LaRosa"
+      widths={[480, 760, 1140, 1524]}
+      sizes="(max-width: 991px) 90vw, 53vh"
+      loading="eager"
+      fetchpriority="high"
+    />
+    <span>Enter</span>
+  </a>
+</BaseLayout>
+
+<style>
+  .enter {
+    display: grid;
+    justify-items: center;
+    gap: 45px;
+    width: fit-content;
+    margin-inline: auto;
+    font-family: var(--font-serif);
+    font-size: clamp(20px, 2.083vw - 10px, 30px);
+    line-height: 1;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  .enter:hover {
+    color: var(--color-accent);
+  }
+
+  img {
+    width: auto;
+    height: 66.6svh;
+    object-fit: contain;
+  }
+
+  @media (max-width: 991px) {
+    .enter {
+      gap: 30px;
+    }
+
+    img {
+      height: auto;
+      max-height: 60svh;
+    }
+  }
+</style>

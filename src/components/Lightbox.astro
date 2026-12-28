@@ -1,0 +1,77 @@
+<dialog class="lightbox" aria-label="Enlarged image">
+  <button class="close" type="button" aria-label="Close">&times;</button>
+  <figure>
+    <img alt="" />
+    <figcaption></figcaption>
+  </figure>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('.lightbox')!;
+  const image = dialog.querySelector('img')!;
+  const caption = dialog.querySelector('figcaption')!;
+
+  // Any link with data-lightbox opens its image here. Without JavaScript it just links to the file.
+  document.addEventListener('click', (event) => {
+    const link = (event.target as Element).closest<HTMLAnchorElement>('a[data-lightbox]');
+    if (!link || event.metaKey || event.ctrlKey || event.shiftKey) return;
+
+    event.preventDefault();
+    image.src = link.href;
+    image.alt = link.dataset.alt ?? '';
+    caption.textContent = link.dataset.caption ?? '';
+    dialog.showModal();
+  });
+
+  dialog.addEventListener('click', (event) => {
+    if (event.target !== image) dialog.close();
+  });
+
+  // Stops the last photo flashing up while the next one loads.
+  dialog.addEventListener('close', () => image.removeAttribute('src'));
+</script>
+
+<style>
+  .lightbox {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    padding: 0;
+    border: 0;
+    background: rgb(0 0 0 / 0.9);
+    color: #fff;
+  }
+
+  figure {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 12px;
+    height: 100%;
+    margin: 0;
+    padding: 20px;
+  }
+
+  img {
+    max-height: calc(100svh - 80px);
+  }
+
+  figcaption {
+    font-family: var(--font-serif);
+    text-transform: uppercase;
+  }
+
+  .close {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 56px;
+    height: 56px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-size: 32px;
+    cursor: pointer;
+  }
+</style>

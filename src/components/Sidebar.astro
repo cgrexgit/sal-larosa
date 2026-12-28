@@ -1,0 +1,156 @@
+---
+import SiteName from './SiteName.astro';
+import { navigation, site } from '../data/site';
+
+const currentPath = Astro.url.pathname.replace(/\.html$/, '');
+---
+
+<button class="menu-button" type="button" aria-expanded="false" aria-controls="sidebar">
+  <span class="visually-hidden">Menu</span>
+  <span class="menu-icon" aria-hidden="true"></span>
+</button>
+
+<div class="sidebar" id="sidebar">
+  <nav aria-label="Main">
+    <ul>
+      {
+        navigation.map(({ label, href }) => (
+          <li>
+            <a href={href} aria-current={currentPath === href ? 'page' : undefined}>
+              {label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+
+  <address>
+    <strong>Contact</strong>
+    <span><SiteName /></span>
+    <span>{site.address[0]}<br />{site.address[1]}</span>
+    <span>T: <a href={site.phone.href}>{site.phone.label}</a></span>
+    <a href={`mailto:${site.email}`}>{site.email}</a>
+  </address>
+</div>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('.menu-button')!;
+  const sidebar = document.querySelector<HTMLElement>('.sidebar')!;
+
+  function setOpen(open: boolean) {
+    button.setAttribute('aria-expanded', String(open));
+    sidebar.classList.toggle('is-open', open);
+  }
+
+  button.addEventListener('click', () => {
+    setOpen(button.getAttribute('aria-expanded') !== 'true');
+  });
+
+  document.addEventListener('click', (event) => {
+    const target = event.target as Node;
+    if (!sidebar.contains(target) && !button.contains(target)) setOpen(false);
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && sidebar.classList.contains('is-open')) {
+      setOpen(false);
+      button.focus();
+    }
+  });
+</script>
+
+<style>
+  .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 2;
+    width: var(--sidebar-width);
+    padding: 120px 15px 20px;
+    overflow-y: auto;
+    background: var(--color-sidebar);
+    font-family: var(--font-sans);
+    font-size: var(--text-nav);
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0 0 10px;
+    border-bottom: 3px solid var(--color-text);
+    list-style: none;
+  }
+
+  li a {
+    display: block;
+    padding-block: 12px;
+  }
+
+  a {
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: var(--color-muted);
+  }
+
+  a[aria-current] {
+    font-weight: 600;
+  }
+
+  address {
+    display: grid;
+    gap: 17px;
+    padding-top: 22px;
+    font-style: normal;
+  }
+
+  strong {
+    font-weight: 600;
+  }
+
+  .menu-button {
+    display: none;
+  }
+
+  @media (max-width: 991px) {
+    .sidebar {
+      width: 220px;
+      padding-top: 80px;
+      visibility: hidden;
+      transform: translateX(-100%);
+      transition:
+        transform 0.4s ease,
+        visibility 0.4s;
+    }
+
+    .sidebar.is-open {
+      visibility: visible;
+      transform: none;
+    }
+
+    .menu-button {
+      position: fixed;
+      top: 20px;
+      left: 0;
+      z-index: 3;
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--color-text);
+      cursor: pointer;
+    }
+
+    .menu-icon {
+      width: 16px;
+      height: 10px;
+      border-block: 2px solid;
+      background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat;
+    }
+  }
+</style>

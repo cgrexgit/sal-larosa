@@ -1,0 +1,13 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Gallery from '../components/Gallery.astro';
+import { tabernacleStudy } from '../data/works';
+---
+
+<BaseLayout
+  title="Tabernacle Study – Sacred Art by Salvatore LaRosa"
+  heading="Tabernacle Study"
+  description="Inside the study artist Salvatore LaRosa regards as his own tabernacle, with his Pietà, Processional Cross, Embodied Light, Bird Table, and Vesica Diskos."
+>
+  <Gallery works={tabernacleStudy} />
+</BaseLayout>

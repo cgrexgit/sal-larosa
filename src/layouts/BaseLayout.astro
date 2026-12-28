@@ -1,0 +1,112 @@
+---
+import { getImage } from 'astro:assets';
+import SiteName from '../components/SiteName.astro';
+import Sidebar from '../components/Sidebar.astro';
+import openGraphImage from '../assets/open-graph.webp';
+import portrait from '../assets/portrait.jpg';
+import { artistSchema, websiteSchema } from '../data/schema';
+import { defaultDescription, site } from '../data/site';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Page name for search engines and screen readers. The home page uses the artist's name instead. */
+  heading?: string;
+  hasSidebar?: boolean;
+  /** Extra structured data for this page. See src/data/schema.ts. */
+  schema?: object[];
+  /** Keeps the page out of search results. */
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description = defaultDescription,
+  heading,
+  hasSidebar = true,
+  schema = [],
+  noindex = false,
+} = Astro.props;
+
+// Built pages are named index.html, tabernacles.html and so on, but visitors see / and /tabernacles.
+const canonicalUrl = new URL(Astro.url.pathname.replace(/(index)?\.html$/, ''), Astro.site);
+const shareImage = await getImage({ src: openGraphImage, width: 1200, format: 'jpg' });
+const portraitImage = await getImage({ src: portrait, width: 1000, format: 'jpg' });
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [websiteSchema, artistSchema(portraitImage.src), ...schema],
+};
+const NameTag = heading ? 'p' : 'h1';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {
+      noindex ? (
+        <meta name="robots" content="noindex" />
+      ) : (
+        <link rel="canonical" href={canonicalUrl} />
+      )
+    }
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={new URL(shareImage.src, Astro.site)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Bird Tabernacle by Salvatore LaRosa" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon-16x16.png" type="image/png" sizes="16x16" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="google-site-verification" content={site.googleSiteVerification} />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+
+    <link rel="preconnect" href="https://use.typekit.net" crossorigin />
+    <link rel="stylesheet" href="https://use.typekit.net/zvj3shq.css" />
+
+    {
+      import.meta.env.PROD && (
+        <>
+          <script
+            is:inline
+            async
+            src={`https://www.googletagmanager.com/gtag/js?id=${site.googleAnalyticsId}`}
+          />
+          <script is:inline define:vars={{ id: site.googleAnalyticsId }}>
+            window.dataLayer = window.dataLayer || [];
+            window.gtag = function () {
+              window.dataLayer.push(arguments);
+            };
+            window.gtag('js', new Date());
+            window.gtag('config', id);
+          </script>
+        </>
+      )
+    }
+  </head>
+  <body class:list={{ 'has-sidebar': hasSidebar }}>
+    <a class="skip-link" href="#content">Skip to content</a>
+    {hasSidebar && <Sidebar />}
+
+    <header class="site-header">
+      <NameTag class="site-name"><a href="/"><SiteName /></a></NameTag>
+    </header>
+
+    <main id="content">
+      {heading && <h1 class="visually-hidden">{heading}</h1>}
+      <slot />
+    </main>
+  </body>
+</html>

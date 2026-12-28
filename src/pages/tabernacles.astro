@@ -1,0 +1,13 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Gallery from '../components/Gallery.astro';
+import { tabernacles } from '../data/works';
+---
+
+<BaseLayout
+  title="Tabernacles – Sculpture by Salvatore LaRosa"
+  heading="Tabernacles"
+  description="Tabernacles, steles, and vessels by artist Salvatore LaRosa in bronze, stone, wood, and glass, including Bird Tabernacle, Cup Tabernacle, and Miriam’s Cup."
+>
+  <Gallery works={tabernacles} />
+</BaseLayout>

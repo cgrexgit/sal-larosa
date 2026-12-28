@@ -1,0 +1,7 @@
+{
+  "name": "Salvatore LaRosa",
+  "icons": [{ "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }],
+  "theme_color": "#f4f0e8",
+  "background_color": "#f4f0e8",
+  "display": "browser"
+}
